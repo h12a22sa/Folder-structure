@@ -1,0 +1,92 @@
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+    background:#0e0e0e;
+    color:white;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+/* Loading Overlay */
+.loading-overlay {
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background: rgba(0,0,0,0.8);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    z-index: 9999;
+    color: white;
+}
+.spinner {
+    border: 6px solid #f3f3f3;
+    border-top: 6px solid #28a745;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    animation: spin 1s linear infinite;
+    margin-bottom: 15px;
+}
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+.loading-overlay p { font-size:16px; text-align:center; }
+
+/* Mobile Block */
+#mobileBlock {
+    display:none;
+    height:100vh;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    font-size:18px;
+    color:#ff5555;
+}
+
+/* Main App */
+.container { width:820px; margin:40px auto; }
+h1 { text-align:center; color:#28a745; }
+.subtitle { text-align:center; color:#999; margin-bottom:25px; }
+
+.card { background:#161616; padding:25px; border-radius:8px; }
+.section-label { margin-top:15px; margin-bottom:6px; color:#bbb; display:block; }
+
+.folder-picker {
+    display:flex;
+    gap:10px;
+    background:#1e1e1e;
+    padding:10px;
+    border-radius:5px;
+}
+.folder-picker input { display:none; }
+.folder-picker span { flex:1; color:#aaa; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.folder-picker button {
+    background:#007bff; border:none; color:white; padding:8px 14px;
+    cursor:pointer; border-radius:4px;
+}
+
+input[type="text"] {
+    width:100%; padding:10px; background:#1f1f1f; border:1px solid #333;
+    color:white; border-radius:4px;
+}
+
+.generate-btn {
+    width:100%; padding:12px; margin-top:15px; background:#28a745;
+    border:none; border-radius:4px; font-size:16px; cursor:pointer;
+}
+
+textarea {
+    width:100%; height:280px; margin-top:15px; background:#0d0d0d;
+    border:1px solid #333; color:#00ff88; font-family:Consolas, monospace;
+    padding:10px; resize:none;
+}
+
+.actions { display:flex; gap:10px; margin-top:15px; }
+.secondary {
+    flex:1; padding:10px; background:#2b2b2b; border:none; color:white; border-radius:4px; cursor:pointer;
+}
+.secondary:hover { background:#3b3b3b; }
+
+.desktop-note { margin-top:12px; font-size:12px; color:#777; text-align:center; }

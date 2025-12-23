@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Project Architect Pro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <p>Generating structure, please wait...</p>
+</div>
+
+<!-- Mobile Block -->
+<div id="mobileBlock">
+    ❌ This tool works on PC / Laptop only.<br>
+    Please open it on a desktop computer.
+</div>
+
+<!-- Main App -->
+<div class="container" id="mainApp">
+    <h1>Project Architect Pro</h1>
+    <p class="subtitle">Desktop Folder Structure Generator</p>
+
+    <div class="card">
+
+        <!-- Folder Picker -->
+        <label class="section-label">Project Folder</label>
+        <div class="folder-picker">
+            <input type="file" id="folderInput" webkitdirectory directory multiple>
+            <span id="folderName">No folder selected</span>
+            <button type="button" onclick="openFolder()">Choose Folder</button>
+        </div>
+
+        <!-- Exclude Folders -->
+        <label class="section-label">Exclude Folders</label>
+        <input type="text" id="exclude" placeholder=".git, venv, node_modules">
+
+        <!-- Generate Button -->
+        <button class="generate-btn" onclick="generate()">Generate Structure</button>
+
+        <!-- Output -->
+        <textarea id="output" placeholder="Folder structure will appear here..."></textarea>
+
+        <!-- Actions -->
+        <div class="actions">
+            <button class="secondary" onclick="copyText()">Copy</button>
+            <button class="secondary" onclick="downloadTxt()">Download .txt</button>
+        </div>
+
+        <p class="desktop-note">⚠ Works best on Desktop / Laptop only</p>
+    </div>
+</div>
+
+<!-- JS -->
+<script>
+/* Mobile Detection */
+if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+    document.getElementById("mainApp").style.display = "none";
+    document.getElementById("mobileBlock").style.display = "flex";
+}
+
+/* Folder Picker */
+const input = document.getElementById("folderInput");
+const folderName = document.getElementById("folderName");
+
+function openFolder() {
+    input.click();
+}
+
+input.addEventListener("change", () => {
+    if (input.files.length > 0) {
+        folderName.textContent =
+            input.files[0].webkitRelativePath.split("/")[0];
+    }
+});
+
+/* Loading Overlay */
+const loading = document.getElementById("loadingOverlay");
+
+/* Generate Tree */
+function generate() {
+    if (!input.files.length) {
+        alert("Please choose a folder");
+        return;
+    }
+
+    loading.style.display = "flex"; // show spinner
+
+    setTimeout(() => {
+        const exclude = document.getElementById("exclude").value
+            .split(",").map(e => e.trim()).filter(Boolean);
+
+        let tree = {};
+        for (let file of input.files) {
+            let parts = file.webkitRelativePath.split("/");
+            let current = tree;
+            for (let part of parts) {
+                if (exclude.includes(part)) break;
+                current[part] = current[part] || {};
+                current = current[part];
+            }
+        }
+
+        function render(obj, prefix = "") {
+            let out = "";
+            let keys = Object.keys(obj);
+            keys.forEach((key, i) => {
+                let last = i === keys.length - 1;
+                out += prefix + (last ? "└── " : "├── ") + "📁 " + key + "\n";
+                out += render(obj[key], prefix + (last ? "    " : "│   "));
+            });
+            return out;
+        }
+
+        document.getElementById("output").value = render(tree);
+        loading.style.display = "none"; // hide spinner
+    }, 50);
+}
+
+/* Copy */
+function copyText() {
+    navigator.clipboard.writeText(document.getElementById("output").value);
+    alert("Copied to clipboard");
+}
+
+/* Download as .txt directly on PC */
+function downloadTxt() {
+    const content = document.getElementById("output").value;
+    if (!content) {
+        alert("Generate the folder structure first!");
+        return;
+    }
+
+    const blob = new Blob([content], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "project_structure.txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+</script>
+
+</body>
+</html>
